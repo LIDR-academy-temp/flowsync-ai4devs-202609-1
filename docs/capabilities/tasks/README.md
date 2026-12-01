@@ -179,12 +179,12 @@ curl -s -X PUT http://localhost:3333/api/v1/tasks/1/due-date \
 ```
 
 Si la cuenta ya existe, el token sale del login en vez del signup. Con la cuenta de pruebas de Ana
-Pérez (correo inventado, de `example.com`, como el resto de ejemplos del proyecto):
+Pérez:
 
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:3333/api/v1/auth/login \
   -H 'Content-Type: application/json' \
-  -d '{"email":"ana.perez@example.com","password":"secreto123"}' \
+  -d '{"email":"ana.perez@gmail.com","password":"secreto123"}' \
   | python3 -c "import json,sys; print(json.load(sys.stdin)['data']['token'])")
 ```
 
