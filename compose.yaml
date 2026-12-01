@@ -1,0 +1,55 @@
+# Bases de datos de FlowSync: PostgreSQL 17 con pgvector.
+#   db       -> desarrollo, puerto 54410, datos persistentes en un volumen.
+#   db-test  -> pruebas,    puerto 54411, en memoria (tmpfs), sin volumen: cada
+#               arranque empieza vacío y nada se filtra de una ejecución a la
+#               siguiente.
+#
+# Los puertos NO son el 5432 a propósito, para no chocar con un PostgreSQL local.
+# Las credenciales son de desarrollo, sin valor fuera de esta máquina.
+
+x-postgres: &postgres
+  image: pgvector/pgvector:pg17
+  restart: unless-stopped
+  environment:
+    POSTGRES_USER: flowsync
+    POSTGRES_PASSWORD: flowsync
+  # En el primer arranque PostgreSQL inicializa la base y, mientras tanto, no
+  # acepta conexiones. `pg_isready` solo responde bien cuando ya las acepta; el
+  # start_period evita contar como fallo el tiempo de inicialización.
+  healthcheck:
+    test: ['CMD-SHELL', 'pg_isready -U flowsync -d $$POSTGRES_DB']
+    interval: 2s
+    timeout: 3s
+    retries: 30
+    start_period: 10s
+
+services:
+  db:
+    <<: *postgres
+    container_name: flowsync-db
+    environment:
+      POSTGRES_USER: flowsync
+      POSTGRES_PASSWORD: flowsync
+      POSTGRES_DB: flowsync
+    ports:
+      - '127.0.0.1:54410:5432'
+    volumes:
+      - flowsync-db-data:/var/lib/postgresql/data
+
+  db-test:
+    <<: *postgres
+    container_name: flowsync-db-test
+    environment:
+      POSTGRES_USER: flowsync
+      POSTGRES_PASSWORD: flowsync
+      POSTGRES_DB: flowsync_test
+    ports:
+      - '127.0.0.1:54411:5432'
+    # En memoria: sin volumen. El datadir se monta en tmpfs, así que desaparece
+    # al parar el contenedor. Con fsync apagado además va más rápido.
+    tmpfs:
+      - /var/lib/postgresql/data
+    command: ['postgres', '-c', 'fsync=off', '-c', 'synchronous_commit=off', '-c', 'full_page_writes=off']
+
+volumes:
+  flowsync-db-data:

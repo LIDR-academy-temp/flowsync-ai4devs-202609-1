@@ -112,7 +112,7 @@ empiezan por «La interfaz SHALL…».
 cd backend
 npm install
 cp .env.example .env && node ace generate:key   # solo la primera vez
-node ace migration:run                          # crea tmp/db.sqlite3
+make db-up && make db-migrate                  # levanta PostgreSQL (Docker) y migra dev y test
 ```
 
 ### Tests automáticos
@@ -132,11 +132,10 @@ señal de que la capability cumpla su spec.
 
 Dos cosas que hay que saber antes de escribir un test aquí:
 
-- La suite functional pega contra **el mismo fichero SQLite que el servidor de desarrollo**:
-  [`config/database.ts`](../../../backend/config/database.ts) declara una sola conexión sin override
-  por entorno. Aísla siempre con `testUtils.db().withGlobalTransaction()` en un `group.each.setup`,
-  como hacen los tests existentes. **No** uses truncate: se llevaría por delante los datos con los que
-  estés trabajando.
+- La suite functional pega contra **`db-test`** (PostgreSQL en memoria, puerto 54411), que carga
+  [`.env.test`](../../../backend/.env.test); ya no comparte base con el servidor de desarrollo. Aun así,
+  aísla con `testUtils.db().withGlobalTransaction()` en un `group.each.setup`, como hacen los tests
+  existentes, para que los tests no dependan unos de otros dentro de una misma ejecución.
 - Un test por scenario, citando el requisito en la cabecera del fichero. Es lo que permite leer la
   spec y saber qué falta.
 
