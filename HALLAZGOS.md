@@ -1,26 +1,31 @@
 # Hallazgos
 
-Aquí van **las tres líneas** del ejercicio, una por cada punto de abajo. Es lo único que hay que
-traer hecho: un cambio de motor a medias con estas tres líneas escritas vale más que lo contrario,
-porque lo que se discute en el directo es dónde te chocaste.
+Sobre los tests de «Cuándo una tarea está vencida» (`openspec/specs/tasks/spec.md`).
 
-Escribe **una sola línea por punto**, con tus palabras y con lo que mediste, no con lo que suponías.
+## 1. Cuántos casos nuevos fallaron y cuántos de los que ya había siguieron en verde
 
-## 1. Las filas que cambian y la rama
+**Casos nuevos: 13, de los que 5 fallaron.**
 
-Cuántas filas cambian de valor en tu cambio de esquema, medido con una consulta, y en qué rama del
-árbol de reversibilidad cae. Si tu migración no toca datos, dilo tal cual: también es una respuesta.
+| Suite | Fichero | Casos | Fallan |
+|---|---|---|---|
+| functional (HTTP) | `backend/tests/functional/tasks/overdue.spec.ts` | 7 | 3 |
+| unit (regla) | `backend/tests/unit/task_overdue.spec.ts` | 6 | 2 |
 
--
+- Los 3 de HTTP: «Fecha del día anterior», «Darla por hecha la deja de vencer» y «Aplazar resuelve el vencimiento». Los tres fallan en `assert.isTrue(...isOverdue)`: una tarea con fecha anterior al día de referencia nunca llega marcada como vencida.
+- Los 2 unitarios: «tarea hecha con la fecha pasada» (la regla devuelve `true`) y «misma respuesta con texto que con objeto de fecha» (con `Date` devuelve `false` donde con texto devuelve `true`).
 
-## 2. Lo que la batería de pruebas no podía ver
+**Los que ya había: 40 de 40 siguieron en verde.** `make test-e2e` dio 44 pasan / 3 fallan sobre 47. Quitando mis 7 casos funcionales (4 pasan, 3 fallan), quedan 40 preexistentes, todos en verde. En `tests/unit/` no había nada antes. La salida completa de esa ejecución está en `resultadosTestE2e.md`. Lo unitario se ejecutó con `node ace test unit` (4 pasan, 2 fallan).
 
-Una cosa que la batería de pruebas no podía ver. Si no encontraste ninguna, escribe qué buscaste y dónde.
+## 2. Cuál de los casos nuevos pasó y por qué creo que pasó
 
--
+Pasaron 8 de los 13.
 
-## 3. Tu duda
+**Unit (4):** fecha anterior sin hacer, fecha igual, fecha posterior y sin fecha. Pasan con razón: en ellos la fecha entra como texto y la comparación `<` entre textos ISO funciona.
 
-De qué dudaste, o qué no pudiste comprobar.
+**Funcionales (4):** «Vencer hoy», «Fecha futura», «Sin fecha» y «Una tarea hecha con la fecha pasada». Creo que pasan **sin demostrar la regla**: todos esperan `isOverdue: false`, y por HTTP `isOverdue` sale `false` siempre. Mi explicación, sin comprobar contra el driver, es que `dueDate` llega de la base como `Date` y `Date < texto` da `false`; el test unitario con `Date` reproduce justo ese resultado.
 
--
+El caso más engañoso es «Una tarea hecha con la fecha pasada» por HTTP: pasa, pero el defecto de que la regla ignore `done` existe (lo demuestra el test unitario equivalente). Pasa porque otro defecto lo tapa. Cuando se arregle la comparación de fechas, ese test pasará a fallar.
+
+## 3. De qué dudé o qué no pude comprobar
+
+Nada, el análisis del agente sobré lo que ocurrió en el punto 2 es razonable.
