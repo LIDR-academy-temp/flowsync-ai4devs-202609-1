@@ -1,26 +1,7 @@
-# Hallazgos
+# Hallazgos — Módulo 11
 
-Aquí van **las tres líneas** del ejercicio, una por cada punto de abajo. Es lo único que hay que
-traer hecho: un cambio de motor a medias con estas tres líneas escritas vale más que lo contrario,
-porque lo que se discute en el directo es dónde te chocaste.
+1. De los 7 tests funcionales nuevos, fallaron 3 y pasaron 4. Los 40 tests anteriores siguieron en verde. De los 6 unitarios nuevos, fallaron 2 y pasaron 4. Resultado final: 48 tests en verde y 5 en rojo, de un total de 53.
 
-Escribe **una sola línea por punto**, con tus palabras y con lo que mediste, no con lo que suponías.
+2. Pasaron los funcionales de fecha igual, fecha futura, tarea sin fecha y tarea hecha con fecha pasada. Todos esperan `isOverdue: false`, mientras que los tres que fallan esperan inicialmente `true`. Creo que un problema con los tipos de fecha en el recorrido real puede estar provocando un falso negativo y ocultando el defecto de la regla respecto al estado `done`, que sí detecta el test unitario.
 
-## 1. Las filas que cambian y la rama
-
-Cuántas filas cambian de valor en tu cambio de esquema, medido con una consulta, y en qué rama del
-árbol de reversibilidad cae. Si tu migración no toca datos, dilo tal cual: también es una respuesta.
-
--
-
-## 2. Lo que la batería de pruebas no podía ver
-
-Una cosa que la batería de pruebas no podía ver. Si no encontraste ninguna, escribe qué buscaste y dónde.
-
--
-
-## 3. Tu duda
-
-De qué dudaste, o qué no pudiste comprobar.
-
--
+3. Dudé sobre qué fecha debía variar de tipo en el sexto caso unitario. Opté por el día de referencia como texto y como `DateTime`, aunque la firma actual solo admite `string`. No he comprobado el tipo real de `dueDate` al recuperarlo de PostgreSQL ni he podido verificar las aserciones posteriores al cambio de estado y al aplazamiento, porque ambos tests fallan antes de alcanzarlas.
