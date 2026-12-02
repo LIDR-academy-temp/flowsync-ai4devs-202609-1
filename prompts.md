@@ -1,11 +1,5 @@
 # Prompts
 
-Aquí van **todos los prompts que lanzaste** para hacer el ejercicio, en el orden en que los
-lanzaste, con el modelo y la herramienta de cada uno.
-
-Esto no es papeleo. Lo que se revisa es **cómo pediste las cosas**, no solo lo que salió: un
-resultado flojo con un prompt bueno y un resultado flojo con un prompt vago necesitan feedback
-distinto, y sin este archivo no se distinguen.
 
 ## Cómo rellenarlo
 
@@ -22,14 +16,19 @@ Borra el ejemplo de abajo cuando escribas el primero.
 
 ## Prompt 1
 
-**Modelo:** Opus 1M xHigh
+**Modelo:** Sonnet 5.5 (esfuerzo high)
 **Herramienta:** Claude Code
 
 ```
-Este es el ejemplo. Bórralo.
-
-El prompt va aquí dentro, entero y con sus saltos de línea,
-para que se sepa dónde empieza y dónde acaba.
+Migra el proyecto de SQLite a PostgreSQL en Docker, con una base de datos para desarrollo y otra para pruebas. Toma en consideración los siguientes lineamientos/restricciones y DEBES conservar intactas las migraciones existentes y no intentes buscar mejoras de las mismas.
+-El archivo de Compose se llama compose.yaml y define dos servicios, db y db-test.
+-Usa pgvector/pgvector:pg17, que incluye PostgreSQL 17 con la extensión pgvector.
+-Usa los puertos 54410 para desarrollo y 54411 para pruebas. Valida que no se tenga alguna instancia de PostgreSQL en esos puertos.
+-La base de pruebas va en memoria, sin volumen para que los datos de una ejecución no quedan guardados para la siguiente.
+-Configura una comprobación de salud en ambos servicios. El arranque debe esperar a que las dos bases acepten conexiones. En el primer arranque, PostgreSQL todavía está inicializando la base cuando otros procesos pueden intentar conectarse.
+-Omite la clave version de compose.yaml. Está obsoleta y Docker muestra un aviso si la incluyes.
+-Haz que la batería de pruebas se conecte a la base de pruebas mediante su propio archivo de entorno. El framework lo carga solo en ese entorno.
+-Añade atajos en el Makefile para arrancar y detener las bases, ejecutar las migraciones en ambas y lanzar las pruebas.
 ```
 
-**Qué salió:** (opcional, una línea) funcionó a la primera / tuve que insistir / me inventó una ruta que no existe.
+**Qué salió:** funcionó a la primera una vez relanzado: compose.yaml con db/db-test sanos (54410/54411), migraciones intactas, `make test` en verde (23/23). Typecheck en rojo por tipos de `adonisrc.ts` (no tocado).
