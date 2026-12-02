@@ -14,7 +14,7 @@ BACKEND  := backend
 FRONTEND := frontend
 
 .DEFAULT_GOAL := help
-.PHONY: help setup start install env migrate clean
+.PHONY: help setup start install env migrate clean db-up db-down db-ports db-migrate test
 
 # La ayuda se genera a partir de los comentarios `## ...` de cada target, para
 # que no haya un segundo listado que mantener a mano y que pueda divergir.
@@ -22,14 +22,14 @@ help: ## Muestra esta ayuda
 	@echo "FlowSync — targets disponibles:"
 	@echo ""
 	@grep -E '^[a-zA-Z_-]+:.*## ' $(MAKEFILE_LIST) \
-		| awk 'BEGIN { FS = ":.*## " }; { printf "  make %-8s %s\n", $$1, $$2 }'
+		| awk 'BEGIN { FS = ":.*## " }; { printf "  make %-11s %s\n", $$1, $$2 }'
 	@echo ""
 
 # ---------------------------------------------------------------------------
 # setup
 # ---------------------------------------------------------------------------
 
-setup: install env migrate ## Deja el proyecto listo para arrancar
+setup: install env db-up db-migrate ## Deja el proyecto listo para arrancar
 	@echo ""
 	@echo "✅ Setup completado. Arranca todo con: make start"
 
@@ -61,9 +61,50 @@ env:
 		cd $(BACKEND) && node ace generate:key; \
 	fi
 
-migrate:
-	@echo "🗃️  Ejecutando migraciones..."
+migrate: db-up db-migrate
+
+# ---------------------------------------------------------------------------
+# bases de datos (PostgreSQL en Docker, ver compose.yaml)
+# ---------------------------------------------------------------------------
+
+DB_PORTS := 54410 54411
+
+# Falla si el puerto lo ocupa algo que NO es de este compose (p. ej. un
+# PostgreSQL local). Si las bases de FlowSync ya están arriba, es lo esperado y
+# no se considera conflicto.
+db-ports:
+	@command -v docker >/dev/null 2>&1 || { echo "❌ Docker no está instalado."; exit 1; }
+	@if [ -n "$$(docker compose ps --status running -q 2>/dev/null)" ]; then \
+		echo "🔌 Las bases de FlowSync ya están en marcha, no se comprueban los puertos."; \
+	else \
+		for p in $(DB_PORTS); do \
+			if (exec 3<>/dev/tcp/127.0.0.1/$$p) 2>/dev/null; then \
+				echo "❌ El puerto $$p ya está ocupado por otra instancia (¿un PostgreSQL local?). Libéralo y reintenta."; exit 1; \
+			fi; \
+		done; \
+		echo "🔌 Puertos $(DB_PORTS) libres."; \
+	fi
+
+db-up: db-ports ## Levanta las bases (dev 54410, test 54411) y espera a que estén sanas
+	@echo "🐘 Levantando PostgreSQL..."
+	@docker compose up -d --wait
+	@echo "✅ db (54410) y db-test (54411) aceptan conexiones."
+
+db-down: ## Para las bases (db-test se vacía; db conserva su volumen)
+	@docker compose down
+	@echo "🛑 Bases paradas. Para borrar también los datos de desarrollo: docker compose down -v"
+
+db-migrate: ## Ejecuta las migraciones en la base de desarrollo y en la de pruebas
+	@echo "🗃️  Migrando la base de desarrollo..."
 	@cd $(BACKEND) && node ace migration:run
+	@echo "🗃️  Migrando la base de pruebas..."
+	@cd $(BACKEND) && NODE_ENV=test node ace migration:run
+
+test: db-up ## Levanta las bases, migra la de pruebas y lanza la batería del backend
+	@echo "🗃️  Migrando la base de pruebas..."
+	@cd $(BACKEND) && NODE_ENV=test node ace migration:run
+	@echo "🧪 Lanzando pruebas..."
+	@cd $(BACKEND) && npm test
 
 # ---------------------------------------------------------------------------
 # start
@@ -112,8 +153,8 @@ start: ## Levanta backend y frontend a la vez
 # clean
 # ---------------------------------------------------------------------------
 
-clean: ## Borra node_modules y la base de datos SQLite
+clean: ## Borra node_modules y baja las bases (con sus datos)
 	@echo "🧹 Limpiando..."
 	@rm -rf $(BACKEND)/node_modules $(FRONTEND)/node_modules
-	@rm -f $(BACKEND)/tmp/db.sqlite3 $(BACKEND)/tmp/db.sqlite3-wal $(BACKEND)/tmp/db.sqlite3-shm
+	@docker compose down -v 2>/dev/null || true
 	@echo "✅ Listo. Vuelve a ejecutar: make setup"
