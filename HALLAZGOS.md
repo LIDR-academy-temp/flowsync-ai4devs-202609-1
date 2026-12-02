@@ -1,26 +1,3 @@
-# Hallazgos
-
-Aquí van **las tres líneas** del ejercicio, una por cada punto de abajo. Es lo único que hay que
-traer hecho: un cambio de motor a medias con estas tres líneas escritas vale más que lo contrario,
-porque lo que se discute en el directo es dónde te chocaste.
-
-Escribe **una sola línea por punto**, con tus palabras y con lo que mediste, no con lo que suponías.
-
-## 1. Las filas que cambian y la rama
-
-Cuántas filas cambian de valor en tu cambio de esquema, medido con una consulta, y en qué rama del
-árbol de reversibilidad cae. Si tu migración no toca datos, dilo tal cual: también es una respuesta.
-
--
-
-## 2. Lo que la batería de pruebas no podía ver
-
-Una cosa que la batería de pruebas no podía ver. Si no encontraste ninguna, escribe qué buscaste y dónde.
-
--
-
-## 3. Tu duda
-
-De qué dudaste, o qué no pudiste comprobar.
-
--
+1) Fallaron 6 casos nuevos (4 en `make test-e2e` de 7 y 2 en `make test-unit` de 6); los 40 que ya había en functional siguieron en verde (e2e: 43 passed / 4 failed de 47; unit: 4 passed / 2 failed de 6, suite nueva).
+2) Pasaron los e2e que solo pedían `isOverdue: false` (hoy, futuro, sin fecha) y en unit los de día `AAAA-MM-DD` sin mirar `done`; fallaron en bloque los que exigían `true` o igualdad de forma de fecha, y el de `done` — lo común del rojo es que por HTTP `dueDate` llega como ISO (`…T00:00:00.000Z`) y `isOverdueOn` no contempla `status`.
+3) Dudé si el falso `isOverdue` en e2e viene solo de esa forma ISO o también del transformer; no pude comprobar la coerción Lucid del EXTRA (ISO vs `Date`) sin salir de tests ni tocar implementación.
