@@ -142,3 +142,14 @@ Rellena el fichero HALLAZGOS.md luego lo reviso
 ```
 
 **Qué salió:** la plantilla de HALLAZGOS.md era la de s10; la sustituyó por los tres puntos de la parte C de s12, con los recuentos medidos en s12/start, en c876284 y en HEAD.
+
+## Prompt 12
+
+**Modelo:** Opus 5.5
+**Herramienta:** Claude Code
+
+```
+Lleva los commits a interfaz-LF y abre el PR
+```
+
+**Qué salió:** fast-forward de interfaz-LF con los 5 commits; el push por SSH falló (clave sin cargar) y se hizo por HTTPS con la credencial de gh. PR #72 contra s12/start del repo del curso; review adversarial lanzado.
