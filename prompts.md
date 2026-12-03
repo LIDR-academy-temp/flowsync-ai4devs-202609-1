@@ -131,3 +131,14 @@ Quiero qeu cambies el color de la barra de progreso por un azul un poco más cla
 ```
 
 **Qué salió:** #1D4ED8 → #3B82F6 a pelo en task-progress.tsx, cambiado con sed (el hook no lo vio); pasado al hook a mano, avisa en la línea 39. Build en verde.
+
+## Prompt 11
+
+**Modelo:** Opus 5.5
+**Herramienta:** Claude Code
+
+```
+Rellena el fichero HALLAZGOS.md luego lo reviso
+```
+
+**Qué salió:** la plantilla de HALLAZGOS.md era la de s10; la sustituyó por los tres puntos de la parte C de s12, con los recuentos medidos en s12/start, en c876284 y en HEAD.
