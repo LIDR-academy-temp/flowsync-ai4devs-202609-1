@@ -22,14 +22,55 @@ Borra el ejemplo de abajo cuando escribas el primero.
 
 ## Prompt 1
 
-**Modelo:** Opus 1M xHigh
+**Modelo:** Opus 5.5
 **Herramienta:** Claude Code
 
 ```
-Este es el ejemplo. Bórralo.
-
-El prompt va aquí dentro, entero y con sus saltos de línea,
-para que se sepa dónde empieza y dónde acaba.
+.
 ```
 
-**Qué salió:** (opcional, una línea) funcionó a la primera / tuve que insistir / me inventó una ruta que no existe.
+**Qué salió:** mensaje vacío; Claude preguntó qué necesitaba.
+
+## Prompt 2
+
+**Modelo:** Opus 5.5
+**Herramienta:** Claude Code
+
+```
+Lee el fichero prompts.md para ver cómo tienes que rellenarlo cada vez que te lance un prompt
+```
+
+**Qué salió:** lo leyó, pero había una nota de memoria que decía que no tocase prompts.md, así que preguntó antes de escribir.
+
+## Prompt 3
+
+**Modelo:** Opus 5.5
+**Herramienta:** Claude Code
+
+```
+sí, vuelve a registrarlos
+```
+
+**Qué salió:** borró el ejemplo y registró los prompts 1 a 3.
+
+## Prompt 4
+
+**Modelo:** Opus 5.5
+**Herramienta:** Claude Code
+
+```
+Cuenta cuántas veces aparece en algún fichero de frontend/src/ el valor #1D4ED8 o bg-blue-600
+```
+
+**Qué salió:** 0 apariciones de cada uno.
+
+## Prompt 5
+
+**Modelo:** Opus 5.5
+**Herramienta:** Claude Code
+
+```
+En la pantalla de tareas añadie un barra de progreso encima del listado, que enseñe qué parte de las tareas que se están viendo está en estado "done".
+```
+
+**Qué salió:** preguntó sobre qué tareas calcular (sobre las visibles siempre sería 0 % o 100 %); elegí «todas las del equipo». Barra hecha; el CLI de shadcn metió un paquete npm `cn` ajeno, que se revirtió.
