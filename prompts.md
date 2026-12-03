@@ -109,3 +109,25 @@ Cambia el color de la barra de progreso que hemos añadido para que sea azul (es
 ```
 
 **Qué salió:** barra en #1D4ED8 a pelo, en task-progress.tsx y no en ui/progress.tsx. El hook nuevo no saltó en la sesión (settings sin recargar); a mano sí avisa, en la línea 39.
+
+## Prompt 9
+
+**Modelo:** Opus 5.5
+**Herramienta:** Claude Code
+
+```
+.
+```
+
+**Qué salió:** prompt vacío; Claude preguntó qué se quería hacer.
+
+## Prompt 10
+
+**Modelo:** Opus 5.5
+**Herramienta:** Claude Code
+
+```
+Quiero qeu cambies el color de la barra de progreso por un azul un poco más claro (pon el color a pelo)
+```
+
+**Qué salió:** #1D4ED8 → #3B82F6 a pelo en task-progress.tsx, cambiado con sed (el hook no lo vio); pasado al hook a mano, avisa en la línea 39. Build en verde.
