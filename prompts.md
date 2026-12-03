@@ -84,7 +84,7 @@ Sigue sin tocar implementación.
 **Qué salió:** creó `backend/tests/unit/task_is_overdue_on.spec.ts` (9 tests). En `node ace test unit` pasan 6 y fallan 3, que aíslan las dos causas: `done` ignorado y fecha como `Date`.
 
 
-## Prompt 6
+## Prompt 5
 
 **Modelo:** Opus 5.5
 **Herramienta:** Claude Code
