@@ -74,3 +74,27 @@ En la pantalla de tareas añadie un barra de progreso encima del listado, que en
 ```
 
 **Qué salió:** preguntó sobre qué tareas calcular (sobre las visibles siempre sería 0 % o 100 %); elegí «todas las del equipo». Barra hecha; el CLI de shadcn metió un paquete npm `cn` ajeno, que se revirtió.
+
+## Prompt 6
+
+**Modelo:** Opus 5.5
+**Herramienta:** Claude Code
+
+```
+En los ficheros que has creado has usado los valores con nombre de src/index.css o has escrito algún color a pelo?
+```
+
+**Qué salió:** solo tokens de index.css (`primary`, `muted-foreground`); ningún color a pelo.
+
+## Prompt 7
+
+**Modelo:** Opus 5.5
+**Herramienta:** Claude Code
+
+```
+Crea un hook que avise cuando se escriba un color a pelo en frontend/src/. Vive en .claude/hooks/, se registra en .claude/settings.json, y tienes un modelo ya escrito al lado: .claude/hooks/migracion-con-vuelta.sh, que hace exactamente esta forma de trabajo sobre otra cosa. Avisa, no bloquea, y frontend/src/index.css queda fuera, porque es la capa donde el valor literal sí se escribe.
+
+Una regla en el CLAUDE.md del repositorio que diga de dónde sale una pieza de interfaz nueva.
+```
+
+**Qué salió:** el modelo migracion-con-vuelta.sh no existe en ninguna rama; copió la forma de los otros dos hooks. Hook hecho y probado con entradas simuladas (la primera versión se comía el segundo color seguido; corregido); regla añadida en CLAUDE.md.
