@@ -33,6 +33,10 @@ export function TaskProgress({ done, total }: TaskProgressProps) {
       </div>
       <Progress
         value={percent}
+        // Azul escrito a pelo a petición expresa, en vez de un token de
+        // index.css: se aplica aquí y no en ui/progress.tsx para no teñir
+        // cualquier otra barra que use el componente de shadcn.
+        className="bg-[#1D4ED8]/20 [&>[data-slot=progress-indicator]]:bg-[#1D4ED8]"
         aria-labelledby={labelId}
         getValueLabel={() =>
           `${done} de ${total} tareas hechas, ${percent} por ciento`

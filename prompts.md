@@ -98,3 +98,14 @@ Una regla en el CLAUDE.md del repositorio que diga de dónde sale una pieza de i
 ```
 
 **Qué salió:** el modelo migracion-con-vuelta.sh no existe en ninguna rama; copió la forma de los otros dos hooks. Hook hecho y probado con entradas simuladas (la primera versión se comía el segundo color seguido; corregido); regla añadida en CLAUDE.md.
+
+## Prompt 8
+
+**Modelo:** Opus 5.5
+**Herramienta:** Claude Code
+
+```
+Cambia el color de la barra de progreso que hemos añadido para que sea azul (escribe el color a pelo)
+```
+
+**Qué salió:** barra en #1D4ED8 a pelo, en task-progress.tsx y no en ui/progress.tsx. El hook nuevo no saltó en la sesión (settings sin recargar); a mano sí avisa, en la línea 39.
