@@ -153,6 +153,11 @@ Organización de `src/`:
 - `routes/` — `app-routes.tsx` más los guards `protected-route.tsx` y `public-only-route.tsx`.
 - `pages/`, `components/` — pantallas y componentes propios.
 
+Regla para cualquier pieza nueva de la interfaz:
+- **Dónde va:** un componente nuevo, en `frontend/src/components/`; una pieza reutilizable, en `frontend/src/components/ui/`.
+- **Color:** solo con los tokens de `frontend/src/index.css` (`bg-primary`, `bg-muted`, `text-muted-foreground`, `border`, `bg-destructive`…, que Tailwind resuelve por `@theme inline`). No se escriben valores de color a pelo —hexadecimales, `rgb()`/`oklch()` ni clases de paleta cruda como `bg-blue-600` o `text-white`—; si falta un color, se añade como token en `index.css` y se usa desde ahí. Es el único fichero de `frontend/src/` donde los valores de color son legítimos.
+- **Aviso:** el hook `.claude/hooks/colores-a-pelo.sh` no bloquea, pero anota cada color a pelo (fecha y hora, fichero y valor) en `docs/interfaz/colores-a-pelo.md`. Si Claude escribe uno, se corrige en el momento y se commitea el registro con el cambio.
+
 La URL de la API sale de `VITE_API_URL` (ver `frontend/.env.example`); por defecto `http://localhost:3333`.
 
 ## Reglas de proceso
