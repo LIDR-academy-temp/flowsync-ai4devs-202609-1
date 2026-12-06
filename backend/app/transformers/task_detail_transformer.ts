@@ -1,3 +1,4 @@
+import { calendarDayOf } from '#models/task'
 import type Task from '#models/task'
 import { BaseTransformer } from '@adonisjs/core/transformers'
 import TaskAssigneeTransformer from '#transformers/task_assignee_transformer'
@@ -25,7 +26,11 @@ export default class TaskDetailTransformer extends BaseTransformer<Task> {
 
   toObject() {
     return {
-      ...this.pick(this.resource, ['id', 'title', 'status', 'dueDate', 'createdAt', 'updatedAt']),
+      ...this.pick(this.resource, ['id', 'title', 'status', 'createdAt', 'updatedAt']),
+      // Un día del calendario `AAAA-MM-DD`, nunca un instante: la columna es un
+      // `date` y el driver puede entregarla como `Date`, que al serializarse
+      // sería `2026-08-19T00:00:00.000Z`. Nulo si no hay fecha.
+      dueDate: this.resource.dueDate === null ? null : calendarDayOf(this.resource.dueDate),
       isOverdue: this.resource.isOverdueOn(this.referenceDay),
       assignee: TaskAssigneeTransformer.transform(this.whenLoaded(this.resource.assignee)),
     }
