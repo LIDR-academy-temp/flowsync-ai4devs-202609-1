@@ -61,16 +61,16 @@ commitea HALLAZGOS.md
 **Herramienta:** Claude Code (extensión de VS Code)
 
 ```
-Entrega desde la rama motor-lst que cree a partir de s10/start.
+Entrega desde la rama tests-lst que cree a partir de s10/start.
 
 Guarda tus prompts en prompts.md, en la raíz del repositorio. Usa la plantilla de la rama de partida y conserva el nombre y la ubicación del archivo que lee la herramienta de revisión.
 
 Pon cada prompt en su propio bloque de código, con el modelo y la herramienta que usaste. Así se distingue dónde empieza y termina cada uno.
 
-Sube tu rama a tu fork (git push -u origin motor-lst) y abre el pull request desde tu fork hacia el repositorio del curso (github.com/LIDR-academy-temp/flowsync-ai4devs-202609-1). Comprueba que GitHub propone ese repositorio como base e incluye HALLAZGOS.md y prompts.md en la entrega.
+Sube tu rama a tu fork (git push -u origin tests-lst) y abre el pull request desde tu fork hacia el repositorio del curso (github.com/LIDR-academy-temp/flowsync-ai4devs-202609-1). Comprueba que GitHub propone ese repositorio como base e incluye HALLAZGOS.md y prompts.md en la entrega.
 ```
 
-**Qué salió:** no avanzó: la rama `motor-lst` no existía y el remoto `fork` apuntaba a un repositorio inexistente. Lo cancelé.
+**Qué salió:** no avanzó: la rama `tests-lst` no existía y el remoto `fork` apuntaba a un repositorio inexistente. Lo cancelé.
 
 ## Prompt 4
 
