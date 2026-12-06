@@ -155,6 +155,17 @@ Organización de `src/`:
 
 La URL de la API sale de `VITE_API_URL` (ver `frontend/.env.example`); por defecto `http://localhost:3333`.
 
+### De dónde sale una pieza de interfaz nueva
+
+El catálogo es `src/components/ui/` (las piezas) más los tokens de `src/index.css` (los valores). Una pieza nueva **se elige del catálogo antes de dibujarse**, en este orden:
+
+1. **Reutiliza** la que ya está en `src/components/ui/`, con sus variantes y tamaños (mira el `cva` de cada una; el botón, por ejemplo, ya declara `variant` y `size`). No se recrea un botón, una tarjeta o un aviso con `div`s y clases sueltas.
+2. **Si no existe pero shadcn/ui la tiene**, se trae con `npx shadcn@latest add <componente>` y entra en `src/components/ui/`, que es donde vive el catálogo. Revisa lo que genera: la CLI 4.x puede importar `cn` del paquete npm `cn` y añadirlo a `package.json`; aquí se usa `cn` de `@/lib/utils`, como en el resto del catálogo, así que se corrige el import y se quita la dependencia.
+3. **Lo específico de una pantalla** (qué datos cuenta, qué texto enseña) va en `src/components/` y **compone** piezas del catálogo; no copia sus clases ni las redibuja.
+4. **Solo si nada de lo anterior sirve** se dibuja una pieza nueva, y se dice en la respuesta por qué no valía ninguna del catálogo.
+
+Los colores, siempre por su nombre (`bg-primary`, `text-muted-foreground`, `bg-destructive`…): nada de hexadecimales, paleta cruda (`bg-blue-600`), `text-white`/`bg-black` ni `rgb()`/`oklch()` fuera de `src/index.css`. Si hace falta un valor que no existe, primero se declara como token en `src/index.css` y después se usa por su nombre. El hook `PostToolUse` `.claude/hooks/colores-con-nombre.sh` avisa (no bloquea) cuando un Write o Edit mete un color a pelo en `frontend/src/`; el orden de arriba no lo comprueba ningún script, por eso está escrito aquí.
+
 ## Reglas de proceso
 - Convenciones de base de datos (única fuente, no se copian aquí): @docs/convenciones/base-de-datos.md
 - Cualquier tarea de backend se hace con la skill `backend-feature` (`.claude/skills/backend-feature/SKILL.md`), sin que nadie tenga que pedirlo: plan por capas y parada para aprobarlo, tests de contrato con el subagente `test-writer`, rojo, tests congelados por su `shasum`, implementación con el subagente `implementer` hasta el verde, y cierre con `dbhub`, `openapi:check` y Postman.
