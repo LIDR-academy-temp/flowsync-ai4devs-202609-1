@@ -34,7 +34,11 @@ export function TaskProgress({ statuses }: TaskProgressProps) {
               : `${done} de ${total} hechas · ${percent} %`}
         </span>
       </div>
+      {/* Azul escrito a pelo a petición expresa, en vez de un token del tema.
+          Se pinta desde aquí y no en `ui/progress.tsx`, que es de shadcn y no
+          se edita a mano: la pista lleva el azul al 20 % y el indicador, entero. */}
       <Progress
+        className="bg-[#7FB3D5]/20 [&>[data-slot=progress-indicator]]:bg-[#7FB3D5]"
         value={percent}
         aria-labelledby="task-progress-label"
         aria-valuetext={
