@@ -153,6 +153,16 @@ Organización de `src/`:
 - `routes/` — `app-routes.tsx` más los guards `protected-route.tsx` y `public-only-route.tsx`.
 - `pages/`, `components/` — pantallas y componentes propios.
 
+### De dónde sale una pieza de interfaz nueva
+
+En este orden, y no se pasa al siguiente mientras el anterior sirva:
+
+1. **Lo que ya hay.** Un componente de `src/components/ui/` o uno propio de `src/components/` que ya hace eso, o casi.
+2. **shadcn/ui.** Si no existe, se trae con `npx shadcn@latest add <componente>`. Después se revisa el diff antes de seguir: el CLI se ha equivocado aquí (importó `cn` del paquete npm `cn` en vez de `@/lib/utils` y lo añadió a `package.json`). Se corrige la importación y se quita lo que no se pidió, sin tocar nada más del componente.
+3. **Un componente propio** en `src/components/`, compuesto con los de `ui/`. No se escribe desde cero lo que shadcn ya tiene.
+
+En los tres casos, **medidas y colores salen del sistema**. El tamaño se calca de lo que ya está en pantalla: el ancho del contenedor de la página, `rounded-lg border bg-background` para un bloque, `text-sm` y `text-muted-foreground` para el texto secundario. El color sale siempre de un token (`bg-primary`, `border-border`, `var(--…)`). Si no hay token que sirva, se añade en `src/index.css` (`:root`, `.dark` y `@theme inline`), que es el único sitio donde se escribe un valor literal. El hook `PostToolUse` `.claude/hooks/colores-a-pelo.sh` avisa, sin bloquear, cuando Claude escribe en `src/` un hex, un `rgb()`/`oklch()`/… o un color de la paleta de Tailwind (`bg-blue-500`, `text-white`). Si un literal está justificado, se dice por qué.
+
 La URL de la API sale de `VITE_API_URL` (ver `frontend/.env.example`); por defecto `http://localhost:3333`.
 
 ## Reglas de proceso
