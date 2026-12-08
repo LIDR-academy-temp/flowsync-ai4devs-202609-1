@@ -7,6 +7,7 @@ import { useAuth } from '@/auth/use-auth'
 import { useAuthForm } from '@/auth/use-auth-form'
 import { TaskItem } from '@/components/task-item'
 import { TaskFilter } from '@/components/task-filter'
+import { TaskProgress } from '@/components/task-progress'
 import { FieldError } from '@/components/field-error'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -53,6 +54,45 @@ export function TasksPage() {
   // Tareas con un cambio de estado en vuelo, para no encadenar dos clics
   // sobre la misma fila antes de saber si el primero cuajó.
   const [pendingIds, setPendingIds] = useState<ReadonlySet<number>>(new Set())
+  // El estado de TODAS las tareas, con independencia del filtro, para la barra
+  // de progreso. Va aparte de `tasks` porque la vista por defecto no trae las
+  // hechas. `null` mientras carga o si no se ha podido cargar: sin datos no se
+  // pinta una barra que mentiría.
+  const [allStatuses, setAllStatuses] = useState<ReadonlyMap<
+    number,
+    TaskStatus
+  > | null>(null)
+
+  const setStatusInAll = useCallback((id: number, status: TaskStatus) => {
+    setAllStatuses((current) =>
+      current ? new Map(current).set(id, status) : current,
+    )
+  }, [])
+
+  // Solo depende del token: cambiar de filtro no cambia el total del equipo.
+  useEffect(() => {
+    if (!token) return
+
+    let cancelled = false
+    setAllStatuses(null)
+
+    // Sin filtro la API devuelve pendientes y en curso; las hechas se piden
+    // aparte. Entre las dos está todo el trabajo del equipo.
+    Promise.all([api.listTasks(token), api.listTasks(token, 'done')])
+      .then(([open, done]) => {
+        if (cancelled) return
+        setAllStatuses(
+          new Map([...open, ...done].map((task) => [task.id, task.status])),
+        )
+      })
+      .catch(() => {
+        // La barra es un extra: si falla, se omite y el listado sigue igual.
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [token])
 
   /**
    * El mismo predicado que aplica el servidor. Tenerlo también aquí es lo que
@@ -141,6 +181,7 @@ export function TasksPage() {
       // La API devuelve la lista con las más recientes primero, así que la
       // recién creada entra por arriba. Sin recargar ni volver a pedirla.
       setTasks((current) => [created, ...(current ?? [])])
+      setStatusInAll(created.id, created.status)
       setTitle('')
 
       // Toda tarea nace pendiente, así que con el filtro puesto en otro estado
@@ -168,6 +209,7 @@ export function TasksPage() {
             item.id === task.id ? { ...item, status } : item,
           ) ?? current,
       )
+      setStatusInAll(task.id, status)
       setPendingIds((current) => new Set(current).add(task.id))
       setStatusError(null)
       setNotice(
@@ -185,6 +227,7 @@ export function TasksPage() {
             current?.map((item) => (item.id === updated.id ? updated : item)) ??
             current,
         )
+        setStatusInAll(updated.id, updated.status)
       } catch (error: unknown) {
         setTasks(
           (current) =>
@@ -192,6 +235,7 @@ export function TasksPage() {
               item.id === task.id ? { ...item, status: previousStatus } : item,
             ) ?? current,
         )
+        setStatusInAll(task.id, previousStatus)
         setNotice(null)
         setStatusError(
           `No se ha podido cambiar el estado. ${
@@ -206,7 +250,7 @@ export function TasksPage() {
         })
       }
     },
-    [matchesFilter, pendingIds, token],
+    [matchesFilter, pendingIds, setStatusInAll, token],
   )
 
   // Lo que se pinta no es lo que trajo la API sino lo que sigue cumpliendo el
@@ -217,6 +261,10 @@ export function TasksPage() {
   // afirmarlo con un `as`: lo que viene de la URL no merece ese voto de
   // confianza, y aquí es donde se nota si no lo era.
   const activeStatus = TASK_STATUSES.find((status) => status === statusParam)
+
+  const doneTotal = allStatuses
+    ? [...allStatuses.values()].filter((status) => status === 'done').length
+    : 0
 
   return (
     <div className="bg-muted/40 min-h-svh">
@@ -292,6 +340,10 @@ export function TasksPage() {
             <InfoIcon />
             <AlertDescription>{notice}</AlertDescription>
           </Alert>
+        )}
+
+        {allStatuses && allStatuses.size > 0 && (
+          <TaskProgress done={doneTotal} total={allStatuses.size} />
         )}
 
         {visibleTasks === undefined ? (
