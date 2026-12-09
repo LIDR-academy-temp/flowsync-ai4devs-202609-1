@@ -155,6 +155,12 @@ Organización de `src/`:
 
 La URL de la API sale de `VITE_API_URL` (ver `frontend/.env.example`); por defecto `http://localhost:3333`.
 
+### Sistema de diseño: catálogo primero
+
+- **Antes de implementar cualquier pieza de interfaz nueva, consulta el catálogo de `frontend/src/components/ui/`.** Reutiliza las piezas y sus variantes (`variant`, `size`) tal cual; si no basta una, compón varias.
+- Si falta una pieza visual **genérica y reutilizable** (no ligada a tareas, auth ni otro dominio), se incorpora al catálogo: con `npx shadcn@latest add <componente>` si shadcn la tiene, o como componente nuevo en `src/components/ui/` con el mismo patrón (variantes con `cva`). No se duplica su marcado ni sus estilos dentro de un componente de dominio.
+- El color sale siempre de los tokens semánticos de `src/index.css` (`bg-primary`, `text-muted-foreground`, `border-border`, `text-destructive`…), nunca de hex, `rgb()`/`hsl()`/`oklch()` ni la paleta cruda de Tailwind (`bg-blue-600`, `text-white`). Si ningún token encaja, se declara uno en `index.css` (en `:root` y en `.dark`). El hook `PostToolUse` `.claude/hooks/sin-colores-a-pelo.sh` avisa, sin bloquear, cuando un cambio en `src/` introduce un color a pelo.
+
 ## Reglas de proceso
 - Convenciones de base de datos (única fuente, no se copian aquí): @docs/convenciones/base-de-datos.md
 - Cualquier tarea de backend se hace con la skill `backend-feature` (`.claude/skills/backend-feature/SKILL.md`), sin que nadie tenga que pedirlo: plan por capas y parada para aprobarlo, tests de contrato con el subagente `test-writer`, rojo, tests congelados por su `shasum`, implementación con el subagente `implementer` hasta el verde, y cierre con `dbhub`, `openapi:check` y Postman.

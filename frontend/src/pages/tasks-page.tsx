@@ -7,6 +7,7 @@ import { useAuth } from '@/auth/use-auth'
 import { useAuthForm } from '@/auth/use-auth-form'
 import { TaskItem } from '@/components/task-item'
 import { TaskFilter } from '@/components/task-filter'
+import { TaskProgress } from '@/components/task-progress'
 import { FieldError } from '@/components/field-error'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -53,6 +54,25 @@ export function TasksPage() {
   // Tareas con un cambio de estado en vuelo, para no encadenar dos clics
   // sobre la misma fila antes de saber si el primero cuajó.
   const [pendingIds, setPendingIds] = useState<ReadonlySet<number>>(new Set())
+  // Cuántas tareas tiene el equipo en cada estado, para la barra de avance.
+  // Va aparte de `tasks` porque mide el espacio entero y no lo que deja ver
+  // el filtro: con el filtro puesto, la lista cargada no sirve para contarlo.
+  const [counts, setCounts] = useState<Record<TaskStatus, number> | null>(null)
+
+  /** Mueve una tarea de un estado a otro en el recuento, si ya está cargado. */
+  const shiftCount = useCallback(
+    (from: TaskStatus | null, to: TaskStatus) =>
+      setCounts((current) =>
+        current
+          ? {
+              ...current,
+              ...(from ? { [from]: current[from] - 1 } : {}),
+              [to]: current[to] + 1,
+            }
+          : current,
+      ),
+    [],
+  )
 
   /**
    * El mismo predicado que aplica el servidor. Tenerlo también aquí es lo que
@@ -117,6 +137,35 @@ export function TasksPage() {
     }
   }, [token, statusParam])
 
+  // El recuento se pide junto con la lista, también al cambiar de filtro: si
+  // no, la lista enseñaría lo que otros han cambiado y la barra no. La API no
+  // tiene «todas»: sin filtro trae las abiertas, y las hechas van aparte.
+  useEffect(() => {
+    if (!token) return
+
+    let cancelled = false
+
+    Promise.all([api.listTasks(token), api.listTasks(token, 'done')])
+      .then(([open, done]) => {
+        if (cancelled) return
+        setCounts({
+          pending: open.filter((task) => task.status === 'pending').length,
+          in_progress: open.filter((task) => task.status === 'in_progress')
+            .length,
+          done: done.length,
+        })
+      })
+      .catch(() => {
+        // La barra es un añadido: si no se puede contar, no se enseña, antes
+        // que enseñar una cifra a medias. La lista avisa de sus propios fallos.
+        if (!cancelled) setCounts(null)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [token, statusParam])
+
   const handleFilter = (status: TaskStatus | null) => {
     // Quitar el filtro es borrar el parámetro, no poner uno que diga «todas»:
     // la vista por defecto es la ausencia de filtro, no un filtro más.
@@ -141,6 +190,7 @@ export function TasksPage() {
       // La API devuelve la lista con las más recientes primero, así que la
       // recién creada entra por arriba. Sin recargar ni volver a pedirla.
       setTasks((current) => [created, ...(current ?? [])])
+      shiftCount(null, created.status)
       setTitle('')
 
       // Toda tarea nace pendiente, así que con el filtro puesto en otro estado
@@ -168,6 +218,7 @@ export function TasksPage() {
             item.id === task.id ? { ...item, status } : item,
           ) ?? current,
       )
+      shiftCount(previousStatus, status)
       setPendingIds((current) => new Set(current).add(task.id))
       setStatusError(null)
       setNotice(
@@ -192,6 +243,7 @@ export function TasksPage() {
               item.id === task.id ? { ...item, status: previousStatus } : item,
             ) ?? current,
         )
+        shiftCount(status, previousStatus)
         setNotice(null)
         setStatusError(
           `No se ha podido cambiar el estado. ${
@@ -206,7 +258,7 @@ export function TasksPage() {
         })
       }
     },
-    [matchesFilter, pendingIds, token],
+    [matchesFilter, pendingIds, shiftCount, token],
   )
 
   // Lo que se pinta no es lo que trajo la API sino lo que sigue cumpliendo el
@@ -277,6 +329,12 @@ export function TasksPage() {
         <div className="mb-6">
           <TaskFilter value={statusParam} onChange={handleFilter} />
         </div>
+
+        {counts && (
+          <div className="mb-6">
+            <TaskProgress counts={counts} />
+          </div>
+        )}
 
         {(formError || statusError || loadError) && (
           <Alert variant="destructive" className="mb-6">
