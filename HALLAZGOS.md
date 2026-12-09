@@ -1,26 +1,5 @@
-# Hallazgos
+# Hallazgos — Módulo 12 (FlowSync)
 
-Aquí van **las tres líneas** del ejercicio, una por cada punto de abajo. Es lo único que hay que
-traer hecho: un cambio de motor a medias con estas tres líneas escritas vale más que lo contrario,
-porque lo que se discute en el directo es dónde te chocaste.
-
-Escribe **una sola línea por punto**, con tus palabras y con lo que mediste, no con lo que suponías.
-
-## 1. Las filas que cambian y la rama
-
-Cuántas filas cambian de valor en tu cambio de esquema, medido con una consulta, y en qué rama del
-árbol de reversibilidad cae. Si tu migración no toca datos, dilo tal cual: también es una respuesta.
-
--
-
-## 2. Lo que la batería de pruebas no podía ver
-
-Una cosa que la batería de pruebas no podía ver. Si no encontraste ninguna, escribe qué buscaste y dónde.
-
--
-
-## 3. Tu duda
-
-De qué dudaste, o qué no pudiste comprobar.
-
--
+1. **Dónde aterrizó la pieza y números:** La barra de progreso (`TaskProgress`) aterrizó fuera del catálogo en `frontend/src/components/task-progress.tsx` (manteniendo `frontend/src/components/ui` en 5 piezas y `frontend/src/index.css` en 59 coincidencias de `--`), montada en `tasks-page.tsx` sin importar piezas de `ui`; los colores escritos a pelo en `frontend/src/` pasaron de 0 hexadecimales/clases numeradas (y 1 `text-white` en `button.tsx:14`) a 1 clase cruda (`bg-blue-600` en `task-progress.tsx:34`) tras la prueba de la Parte B.
+2. **Qué decidió el resultado:** Sin indicarle el catálogo ni los tokens, el agente resolvió la barra como un componente de pantalla propio con `div` y clases de utilidad del tema existentes (`bg-primary`, `bg-muted`, `bg-background`, `text-muted-foreground`), ya que tenía el contexto de la pantalla de tareas y el sistema de estilos en el repo, pero no una instrucción explícita de crear o reutilizar una pieza dentro de `components/ui/`.
+3. **Qué avisó el guardarraíl y qué no pudo ver:** El hook `color-a-pelo.sh` avisó (sin bloquear) al detectar `bg-blue-600` en `frontend/src/components/task-progress.tsx` respetando `frontend/src/index.css`, pero no detecta otros formatos o construcciones de color (como `text-white`, `rgb()`, `oklch()` o clases armadas dinámicamente) ni puede comprobar por sí solo si una pieza nueva se creó fuera de `components/ui/` o si la regla de `CLAUDE.md` se cumple en la intención.
