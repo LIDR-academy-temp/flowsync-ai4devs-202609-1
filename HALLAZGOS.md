@@ -1,26 +1,7 @@
-# Hallazgos
+# Hallazgos — Módulo 12
 
-Aquí van **las tres líneas** del ejercicio, una por cada punto de abajo. Es lo único que hay que
-traer hecho: un cambio de motor a medias con estas tres líneas escritas vale más que lo contrario,
-porque lo que se discute en el directo es dónde te chocaste.
+1. Claude creó `frontend/src/components/task-progress.tsx` fuera del catálogo, construyendo la barra con `div` y `span`, sin reutilizar componentes de `ui/`. Durante la parte A, el catálogo pasó de 5 a 5 piezas, las declaraciones de variables CSS de 59 a 59 y los colores a pelo fuera de `index.css` de 1 a 1 (37 a 37 contando todo `src/`). Utilizó los tokens semánticos `bg-primary`, `bg-muted` y `text-muted-foreground`. Tras una aclaración funcional del agente, la barra mide el avance del equipo en lugar de las tareas visibles.
 
-Escribe **una sola línea por punto**, con tus palabras y con lo que mediste, no con lo que suponías.
+2. Creo que el agente respetó los tokens porque ya estaban presentes de forma generalizada en el código que tenía como contexto. Sin embargo, al no existir una barra de progreso en el catálogo ni una regla explícita que indicara dónde incorporar nuevas piezas, creó un componente específico del dominio de tareas con su propia implementación visual. Ambas decisiones coinciden con mi hipótesis inicial.
 
-## 1. Las filas que cambian y la rama
-
-Cuántas filas cambian de valor en tu cambio de esquema, medido con una consulta, y en qué rama del
-árbol de reversibilidad cae. Si tu migración no toca datos, dilo tal cual: también es una respuesta.
-
--
-
-## 2. Lo que la batería de pruebas no podía ver
-
-Una cosa que la batería de pruebas no podía ver. Si no encontraste ninguna, escribe qué buscaste y dónde.
-
--
-
-## 3. Tu duda
-
-De qué dudaste, o qué no pudiste comprobar.
-
--
+3. La nueva regla de `CLAUDE.md` hizo que el agente identificara el conflicto al pedirle `bg-blue-600`, propusiera un token semántico y solicitara autorización antes de escribir. Tras autorizar el cambio, el hook detectó `bg-blue-600` en `task-progress.tsx`, recomendó los tokens disponibles y permitió completar la modificación. El hook no puede determinar si una pieza pertenece al catálogo, no detecta modificaciones realizadas mediante Bash ni todos los formatos de color y, por tanto, hace visibles determinadas desviaciones, pero no garantiza el cumplimiento del sistema de diseño.
