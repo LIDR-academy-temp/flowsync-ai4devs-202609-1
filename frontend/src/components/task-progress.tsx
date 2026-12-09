@@ -48,7 +48,7 @@ export function TaskProgress({ counts }: TaskProgressProps) {
         aria-valuetext={`${label}, ${percent} %`}
       >
         <div
-          className="bg-primary h-full rounded-full transition-[width] duration-300"
+          className="h-full bg-blue-600 rounded-full transition-[width] duration-300"
           style={{ width: `${ratio * 100}%` }}
         />
       </div>
