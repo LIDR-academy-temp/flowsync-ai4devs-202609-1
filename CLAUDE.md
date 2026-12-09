@@ -146,6 +146,14 @@ El typecheck vive dentro de `npm run build`; el lint es **oxlint** (`.oxlintrc.j
 
 Stack: **Tailwind v4** (plugin de Vite, sin `tailwind.config.js`; los tokens viven en `src/index.css`), **shadcn/ui** (`components.json`, componentes generados en `src/components/ui/` — se traen con `npx shadcn@latest add <componente>` y no se editan a mano) y **react-router**. El alias `@/*` → `src/*` está declarado a la vez en `tsconfig.app.json` (sin `baseUrl`, deprecado en TS 6) y en `vite.config.ts`.
 
+**De dónde sale una pieza de interfaz nueva.** Se elige, no se inventa. En este orden, y parando en el primero que sirva:
+
+1. **Lo que ya hay en `src/components/ui/`**, con las variantes y tamaños que declara. Antes de escribir nada, se mira esa carpeta.
+2. **El catálogo de shadcn**, con `npx shadcn@latest add <componente>`. Después se revisa `git diff`: si ha metido dependencias que el proyecto ya cubre (pasó con el paquete `cn`, que duplica `@/lib/utils`), se revierten.
+3. **Una pieza propia en `src/components/`**, compuesta con las anteriores. Si hay que dibujar de cero algo que no está en ninguna de las dos, se dice al entregarlo y por qué.
+
+El color sale siempre de un valor con nombre de `src/index.css`, elegido por lo que significa y no por el tono: `destructive` es «error o peligro», no «rojo». Si ninguno dice lo que hace falta, se declara uno nuevo ahí (en `:root`, en `.dark` y en `@theme inline`) y se usa por su nombre. El hook `.claude/hooks/color-a-pelo.sh` avisa de los literales, pero no puede ver si la pieza ya existía ni si el nombre era el adecuado: eso es lo que pide esta regla.
+
 Organización de `src/`:
 
 - `lib/api.ts` — único punto de contacto con el backend: envuelve `fetch`, desenvuelve el `{ data }` del serializer, adjunta el `Authorization: Bearer` y traduce los errores de VineJS/auth a `ApiError` con `message` ya en castellano y `fieldErrors` por campo. Toda llamada nueva a la API se añade aquí, no en los componentes.
