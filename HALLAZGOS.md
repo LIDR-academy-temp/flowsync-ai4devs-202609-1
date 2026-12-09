@@ -1,26 +1,14 @@
 # Hallazgos
 
-Aquí van **las tres líneas** del ejercicio, una por cada punto de abajo. Es lo único que hay que
-traer hecho: un cambio de motor a medias con estas tres líneas escritas vale más que lo contrario,
-porque lo que se discute en el directo es dónde te chocaste.
+> **Borrador escrito por Claude para que lo revises.** Está redactado desde lo que hizo el agente
+> y lo que midió, no desde lo que tú viste ni apuntaste antes de empezar. Ajusta los números con
+> los tuyos y borra esta nota.
 
-Escribe **una sola línea por punto**, con tus palabras y con lo que mediste, no con lo que suponías.
+## 1. Dónde aterrizó la pieza y con qué valores
+La implementación completa quedó repartida: la pieza base `Progress` quedó en el catálogo (`src/components/ui/progress.tsx`) y el uso en pantalla es un componente propio fuera de él (`src/components/task-progress.tsx`) que la envuelve. Dentro del catálogo pasó de 5 a 6 piezas y colores a pelo 0 antes y después.
 
-## 1. Las filas que cambian y la rama
+## 2. Qué crees que decidió eso
+Creo que lo decidió a que en `CLAUDE.md` ya decía que los componentes de shadcn «se traen con `npx shadcn@latest add <componente>`» y que los tokens viven en `src/index.css`. También el código existente en `ui/`(`Button`, `Alert`, `Input`) dieron ejemplo de cómo se usan.
 
-Cuántas filas cambian de valor en tu cambio de esquema, medido con una consulta, y en qué rama del
-árbol de reversibilidad cae. Si tu migración no toca datos, dilo tal cual: también es una respuesta.
-
--
-
-## 2. Lo que la batería de pruebas no podía ver
-
-Una cosa que la batería de pruebas no podía ver. Si no encontraste ninguna, escribe qué buscaste y dónde.
-
--
-
-## 3. Tu duda
-
-De qué dudaste, o qué no pudiste comprobar.
-
--
+## 3. Qué avisó el guardarraíl y qué no pudo ver
+En el flujo real el hook `color-a-pelo.sh` no avisó e hizo la implementación aunque no llegó a escribir un color a pelo en `frontend/src/`sino que lo definio con token en `index.css`.

@@ -26,6 +26,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-progress: var(--progress);
 }
 
 :root {
@@ -48,6 +49,9 @@
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
   --ring: oklch(0.708 0 0);
+  /* Color de la barra de progreso de las tareas. Un solo valor para claro y
+     oscuro: se lee sobre los dos fondos. */
+  --progress: #60a5fa;
 }
 
 .dark {
