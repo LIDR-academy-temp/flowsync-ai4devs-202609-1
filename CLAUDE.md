@@ -142,7 +142,7 @@ El stack va deliberadamente en versiones muy recientes: **AdonisJS 7, Lucid 22, 
 
 ## Frontend
 
-El typecheck vive dentro de `npm run build`; el lint es **oxlint** (`.oxlintrc.json`), no eslint. El formateo es Prettier (`.prettierrc.json`: `semi: false`, `singleQuote: true`, para respetar el estilo ya existente); un hook `PostToolUse` en `.claude/settings.json` lo corre automáticamente sobre cada fichero de `frontend/` que Claude edite. No hay runner de tests instalado.
+El typecheck vive dentro de `npm run build`; el lint es **oxlint** (`.oxlintrc.json`), no eslint. El formateo es Prettier (`.prettierrc.json`: `semi: false`, `singleQuote: true`, para respetar el estilo ya existente); un hook `PostToolUse` en `.claude/settings.json` lo corre automáticamente sobre cada fichero de `frontend/` que Claude edite. Otro hook `PostToolUse`, `.claude/hooks/color-a-pelo.sh`, **avisa sin bloquear** cuando lo que se escribe en `frontend/src/` lleva un color a pelo (hexadecimal, `rgb()`/`oklch()`…, o clase de paleta de Tailwind como `bg-blue-500`); `src/index.css` queda fuera. No hay runner de tests instalado.
 
 Stack: **Tailwind v4** (plugin de Vite, sin `tailwind.config.js`; los tokens viven en `src/index.css`), **shadcn/ui** (`components.json`, componentes generados en `src/components/ui/` — se traen con `npx shadcn@latest add <componente>` y no se editan a mano) y **react-router**. El alias `@/*` → `src/*` está declarado a la vez en `tsconfig.app.json` (sin `baseUrl`, deprecado en TS 6) y en `vite.config.ts`.
 
@@ -158,6 +158,12 @@ La URL de la API sale de `VITE_API_URL` (ver `frontend/.env.example`); por defec
 ## Reglas de proceso
 - Convenciones de base de datos (única fuente, no se copian aquí): @docs/convenciones/base-de-datos.md
 - Cualquier tarea de backend se hace con la skill `backend-feature` (`.claude/skills/backend-feature/SKILL.md`), sin que nadie tenga que pedirlo: plan por capas y parada para aprobarlo, tests de contrato con el subagente `test-writer`, rojo, tests congelados por su `shasum`, implementación con el subagente `implementer` hasta el verde, y cierre con `dbhub`, `openapi:check` y Postman.
+- De dónde sale una pieza de interfaz nueva (esto no lo puede comprobar ningún script, por eso va escrito aquí y no en un hook). Se busca en este orden y se para en el primero que sirva:
+  1. Lo que ya existe en `frontend/src/components/` y `frontend/src/components/ui/`: se reutiliza, no se dibuja otra vez. Un botón, una tarjeta, una alerta, un campo o una barra de progreso no se montan con `<button>` o `<div>` y clases sueltas si el catálogo ya los tiene.
+  2. El catálogo shadcn: `npx shadcn@latest add <componente>` lo deja en `src/components/ui/`, que es donde vive el catálogo. Después de añadirlo, se mira que importe `cn` de `@/lib/utils` y que `package.json` no haya ganado ninguna dependencia nueva (ya ha pasado un `from "cn"` roto con su paquete `cn` sobrante); si hace falta arreglarlo, se arregla ese import y nada más.
+  3. Solo si el registro de shadcn no la tiene, una pieza propia en `src/components/`, compuesta con las de `ui/`, nunca copiando a mano una de `ui/` para cambiarla.
+
+  Los colores salen siempre de los valores con nombre de `src/index.css` (`bg-primary`, `text-muted-foreground`, `bg-destructive`…). Si no hay ninguno que sirva, el valor nuevo se define allí y se usa por su nombre; un color escrito en un componente no entra. El hook `color-a-pelo.sh` solo caza la forma mecánica de saltarse esto: que el valor sea un token y que sea el adecuado lo decide quien escribe.
 - La rama es por unidad de trabajo, no por petición. Antes de tocar código, mira en qué rama estás: si ya es una rama de trabajo —cualquiera que no sea `main` ni una `sN/*`—, sigue en ella en vez de crear otra. Solo desde `main` o desde una `sN/*` se crea una nueva (`git checkout -b feat/<slug>`). Nunca commitear directo en `main` ni en una `sN/*`.
 - El commit sí es por petición: al cerrar cada una, usar la skill `/commit`.
 - Un cambio que toque rutas, controladores, validadores o transformers de una capability se cierra en el mismo commit con el documento OpenAPI y el README de esa capability al día. El documento se construye en cada petición y no hay fichero que generar, así que lo que se commitea es el diff regenerado de `.adonisjs/`; el README es `docs/capabilities/<nombre>/README.md`.

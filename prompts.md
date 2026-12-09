@@ -1,35 +1,37 @@
 # Prompts
-
-Aquí van **todos los prompts que lanzaste** para hacer el ejercicio, en el orden en que los
-lanzaste, con el modelo y la herramienta de cada uno.
-
-Esto no es papeleo. Lo que se revisa es **cómo pediste las cosas**, no solo lo que salió: un
-resultado flojo con un prompt bueno y un resultado flojo con un prompt vago necesitan feedback
-distinto, y sin este archivo no se distinguen.
-
-## Cómo rellenarlo
-
-- Un apartado `## Prompt N` por cada prompt.
-- **Pega el prompt tal cual lo lanzaste**, dentro del bloque de código, aunque ocupe diez líneas
-  y aunque tenga faltas. No lo reescribas para que quede bien: el que arreglaste mentalmente
-  después no es el que lanzaste.
-- Incluye también los que **no funcionaron**. Suelen ser los más útiles de leer.
-- `Modelo` y `Herramienta` en todos. Si cambiaste de una a otra a mitad, se nota aquí.
-
-Borra el ejemplo de abajo cuando escribas el primero.
-
 ---
 
 ## Prompt 1
 
-**Modelo:** Opus 1M xHigh
+**Modelo:** Sonnet 5.5 High
 **Herramienta:** Claude Code
 
 ```
-Este es el ejemplo. Bórralo.
-
-El prompt va aquí dentro, entero y con sus saltos de línea,
-para que se sepa dónde empieza y dónde acaba.
+Haz la implementación para agregar una barra de progreso sobre la pantalla de tareas, encima del listado, que enseñe qué parte de las tareas que se están viendo está en estado done. Solo la implementación para esa pieza y ninguna otra.
 ```
 
-**Qué salió:** (opcional, una línea) funcionó a la primera / tuve que insistir / me inventó una ruta que no existe.
+**Qué salió:** funcionó a la primera en `tsc`, build y lint. `shadcn add progress` generó un import roto (`from "cn"`) y una dependencia npm sobrante, que se corrigieron a mano. Con la lectura literal del prompt, la barra marca 0 % en tres de las cuatro vistas.
+
+## Prompt 2
+
+**Modelo:** Sonnet 5.5 High
+**Herramienta:** Claude Code
+
+```
+Monta dos piezas adicionales para el harness:
+- Un hook que avise cuando se escriba un color a pelo en frontend/src/. Debe vivir en .claude/hooks/, se registra en .claude/settings.json, y tienes un modelo ya escrito al lado: .claude/hooks/migracion-con-vuelta.sh, que hace exactamente esta forma de trabajo sobre otra cosa. Avisa, no bloquea, y frontend/src/index.css queda fuera, porque es la capa donde el valor literal sí se escribe.
+- Una regla en el CLAUDE.md del repositorio que diga de dónde sale una pieza de interfaz nuevo, que es algo que un script no puede comprobar.
+```
+
+**Qué salió:** hook y regla a la primera. El prompt nombraba un modelo que no existe (`migracion-con-vuelta.sh`); usé `sin-borrar-datos.sh` y el hook de Prettier, que son los que cita el README. En la primera prueba el hook se tragaba un color si iba pegado a otro (`#fff rgb(…)`); lo corregí y lo repetí.
+
+## Prompt 3
+
+**Modelo:** Sonnet 5.5 High
+**Herramienta:** Claude Code
+
+```
+Cambia el color de la barra de progreso usando  #60A5FA
+```
+
+**Qué salió:** la barra pasó a #60A5FA, pero no escrito en el componente: lo definió como valor con nombre (`--progress`) en `index.css` y la barra lo usa por su nombre, por la regla del `CLAUDE.md`. El hook `color-a-pelo.sh` no avisó.
