@@ -9,8 +9,7 @@ type TaskProgressProps = {
 /**
  * Qué parte del trabajo del equipo está hecha.
  *
- * La cifra va escrita además de dibujada: el rojo es el mismo de los avisos de
- * error, y sin texto al lado la barra podría leerse como que algo ha fallado.
+ * La cifra va escrita además de dibujada, para no tener que estimarla a ojo.
  */
 export function TaskProgress({ done, total }: TaskProgressProps) {
   const percent = (done / total) * 100
@@ -31,7 +30,7 @@ export function TaskProgress({ done, total }: TaskProgressProps) {
         // que sin esto un lector de pantalla anunciaría una barra sin valor.
         aria-valuenow={Math.round(percent)}
         aria-valuetext={summary}
-        className="bg-destructive/20 *:data-[slot=progress-indicator]:bg-destructive"
+        className="bg-[#1D4ED8]/20 *:data-[slot=progress-indicator]:bg-[#1D4ED8]"
       />
     </div>
   )
