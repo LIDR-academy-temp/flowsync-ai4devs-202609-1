@@ -155,6 +155,16 @@ Organización de `src/`:
 
 La URL de la API sale de `VITE_API_URL` (ver `frontend/.env.example`); por defecto `http://localhost:3333`.
 
+### De dónde sale una pieza de interfaz nueva
+
+Antes de escribir un componente, se busca en este orden y se usa el **primero** que sirva. Si se baja de un paso al siguiente, se dice por qué al proponer el cambio:
+
+1. **Lo que ya hay en el proyecto.** Un componente propio de `src/components/` o uno ya traído a `src/components/ui/`, usado tal cual o con sus props y variantes. No se crea un segundo componente que haga lo mismo que uno existente.
+2. **El catálogo de shadcn/ui.** Si la pieza existe allí (barra de progreso, diálogo, menú, pestañas, insignia, tooltip…), se trae con `npx shadcn@latest add <componente>` y no se reescribe a mano una imitación. Lo generado no se edita: se adapta desde fuera, con `className` y composición.
+3. **Un componente propio en `src/components/`**, solo si no hay nada de lo anterior. Se monta a partir de piezas de `ui/` y de los tokens de `src/index.css`, nunca con colores a pelo (eso lo avisa el hook `color-a-pelo.sh`) ni con estilos que copien los de un componente de shadcn que no se ha querido traer.
+
+**Por qué va aquí y no en un hook.** Un script ve *cómo* está escrito un componente (si trae un `#fff`), pero no *de dónde* debería haber salido: saber si ya existe algo equivalente en el proyecto o en el catálogo de shadcn es un juicio sobre lo que hace la pieza, no un patrón de texto. Ese juicio solo lo puede hacer quien escribe el componente, y por eso la regla está donde el agente la lee antes de escribirlo.
+
 ## Reglas de proceso
 - Convenciones de base de datos (única fuente, no se copian aquí): @docs/convenciones/base-de-datos.md
 - Cualquier tarea de backend se hace con la skill `backend-feature` (`.claude/skills/backend-feature/SKILL.md`), sin que nadie tenga que pedirlo: plan por capas y parada para aprobarlo, tests de contrato con el subagente `test-writer`, rojo, tests congelados por su `shasum`, implementación con el subagente `implementer` hasta el verde, y cierre con `dbhub`, `openapi:check` y Postman.
