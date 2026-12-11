@@ -7,6 +7,7 @@ import { useAuth } from '@/auth/use-auth'
 import { useAuthForm } from '@/auth/use-auth-form'
 import { TaskItem } from '@/components/task-item'
 import { TaskFilter } from '@/components/task-filter'
+import { TaskProgress } from '@/components/task-progress'
 import { FieldError } from '@/components/field-error'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -45,6 +46,13 @@ export function TasksPage() {
   // Cuántas tareas hechas hay, para distinguir «el espacio está vacío» de
   // «no queda nada abierto». Solo se resuelve cuando hace falta.
   const [doneCount, setDoneCount] = useState<number | null>(null)
+  // El estado de todas las tareas del equipo, se vean o no. La barra no puede
+  // contar sobre `tasks`, que solo trae lo que deja pasar el filtro: en la
+  // vista por defecto no viene ninguna hecha y el progreso sería siempre cero.
+  const [statusById, setStatusById] = useState<Record<
+    number,
+    TaskStatus
+  > | null>(null)
   const [title, setTitle] = useState('')
   const [statusError, setStatusError] = useState<string | null>(null)
   // Lo que una acción mía se ha llevado fuera de la vista actual. No es un
@@ -117,6 +125,36 @@ export function TasksPage() {
     }
   }, [token, statusParam])
 
+  // Se vuelve a pedir al cambiar de filtro porque la lista también lo hace: si
+  // no, la barra y la lista podrían contar cosas distintas.
+  useEffect(() => {
+    if (!token) return
+
+    let cancelled = false
+
+    Promise.all([api.listTasks(token), api.listTasks(token, 'done')])
+      .then(([open, done]) => {
+        if (cancelled) return
+        setStatusById(
+          Object.fromEntries(
+            [...open, ...done].map((task) => [task.id, task.status]),
+          ),
+        )
+      })
+      .catch(() => {
+        // Sin cifras no hay barra. Del fallo ya avisa la carga de la lista.
+        if (!cancelled) setStatusById(null)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [token, statusParam])
+
+  const recordStatus = useCallback((id: number, status: TaskStatus) => {
+    setStatusById((current) => current && { ...current, [id]: status })
+  }, [])
+
   const handleFilter = (status: TaskStatus | null) => {
     // Quitar el filtro es borrar el parámetro, no poner uno que diga «todas»:
     // la vista por defecto es la ausencia de filtro, no un filtro más.
@@ -141,6 +179,7 @@ export function TasksPage() {
       // La API devuelve la lista con las más recientes primero, así que la
       // recién creada entra por arriba. Sin recargar ni volver a pedirla.
       setTasks((current) => [created, ...(current ?? [])])
+      recordStatus(created.id, created.status)
       setTitle('')
 
       // Toda tarea nace pendiente, así que con el filtro puesto en otro estado
@@ -168,6 +207,7 @@ export function TasksPage() {
             item.id === task.id ? { ...item, status } : item,
           ) ?? current,
       )
+      recordStatus(task.id, status)
       setPendingIds((current) => new Set(current).add(task.id))
       setStatusError(null)
       setNotice(
@@ -192,6 +232,7 @@ export function TasksPage() {
               item.id === task.id ? { ...item, status: previousStatus } : item,
             ) ?? current,
         )
+        recordStatus(task.id, previousStatus)
         setNotice(null)
         setStatusError(
           `No se ha podido cambiar el estado. ${
@@ -206,12 +247,14 @@ export function TasksPage() {
         })
       }
     },
-    [matchesFilter, pendingIds, token],
+    [matchesFilter, pendingIds, recordStatus, token],
   )
 
   // Lo que se pinta no es lo que trajo la API sino lo que sigue cumpliendo el
   // filtro: de aquí sale que marcar algo como hecho lo saque de la vista.
   const visibleTasks = tasks?.filter((task) => matchesFilter(task.status))
+
+  const teamStatuses = statusById && Object.values(statusById)
 
   // El estado pedido, si de verdad es uno de los tres. Se busca en vez de
   // afirmarlo con un `as`: lo que viene de la URL no merece ese voto de
@@ -292,6 +335,13 @@ export function TasksPage() {
             <InfoIcon />
             <AlertDescription>{notice}</AlertDescription>
           </Alert>
+        )}
+
+        {teamStatuses && teamStatuses.length > 0 && (
+          <TaskProgress
+            done={teamStatuses.filter((status) => status === 'done').length}
+            total={teamStatuses.length}
+          />
         )}
 
         {visibleTasks === undefined ? (
