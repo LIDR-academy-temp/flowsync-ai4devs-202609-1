@@ -9,9 +9,11 @@ FlowSync: proyecto de práctica del curso (gestión de tareas en equipo). Monore
 - `backend/` — API AdonisJS 7 + Lucid 22 + PostgreSQL 17 (Docker), escucha en `http://localhost:3333`
 - `frontend/` — React 19 + Vite 8, escucha en `http://localhost:5173`
 
-La rama `s1/start` es el punto de partida de los alumnos; `main` es la base del repo cliente.
+Cada sesión del curso parte de su rama `sN/start`; `main` es la base del repo cliente.
 
 ## Comandos
+
+El proyecto corre desde **WSL**: `make`, `npm`, `node ace` y Docker se lanzan ahí, no en PowerShell ni en Git Bash (el `Makefile` necesita shell POSIX). Si la sesión de Claude Code corre en Windows, los comandos van con `wsl -e bash -lc "cd <ruta del repo en WSL> && …"`. Con el git de Windows y `core.autocrlf=true`, los ficheros generados pueden salir como modificados solo por los finales de línea: si `git diff --stat` sale vacío, no se commitean.
 
 ### Bases de datos (desde la raíz)
 
@@ -51,7 +53,7 @@ npm run format                                  # prettier --write
 npm run typecheck                               # tsc --noEmit
 ```
 
-Tests (Japa). Dos suites declaradas en `adonisrc.ts`: `unit` (`tests/unit/**/*.spec.ts`, timeout 2s) y `functional` (`tests/functional/**/*.spec.ts`, timeout 30s). Hoy solo hay tests **functional de `auth`** (`tests/functional/auth/`): registro, login, sesión e iniciales. **`tests/unit/` no existe**, y la capability `tasks` no tiene ni un test.
+Tests (Japa). Dos suites declaradas en `adonisrc.ts`: `unit` (timeout 2s; sin servidor ni base) y `functional` (timeout 30s; HTTP contra `db-test`). Atajos desde la raíz: `make test-unit` y `make test-e2e`.
 
 ```bash
 node ace test unit                    # una suite
@@ -61,9 +63,9 @@ node ace test --groups=... --tags=... --failed --watch
 node ace make:test --suite=functional # scaffolding de un fichero de test
 ```
 
-Ojo con la BD en tests: `config/database.ts` define una única conexión `pg` y lo que cambia entre entornos son las variables `DB_*`. `.env.test` apunta a `db-test` (54411, base `flowsync_test`) y cambia `SESSION_DRIVER=memory`, así que las suites ya no tocan los datos de desarrollo. Dentro de la suite, el estado sí se filtra entre tests: si añades tests que escriben, aísla con los hooks de `testUtils.db()` (truncate / transacción global).
+Ojo con la BD en tests: `config/database.ts` define una única conexión `pg` y lo que cambia entre entornos son las variables `DB_*`. `.env.test` apunta a `db-test` (54411, base `flowsync_test`) y cambia `SESSION_DRIVER=memory`, así que las suites ya no tocan los datos de desarrollo. Dentro de la suite, el estado sí se filtra entre tests: los que escriben se aíslan con `group.each.setup(() => testUtils.db().withGlobalTransaction())`.
 
-Otros comandos útiles: `node ace list:routes`, `node ace make:controller|model|migration|validator|transformer|service`, `node ace migration:fresh`, `node ace repl`.
+Otros comandos útiles: `node ace list:routes`, `node ace make:controller|model|migration|validator|transformer|service`, `node ace repl`.
 
 ### Frontend (`cd frontend`)
 
@@ -115,14 +117,14 @@ Usa siempre un transformer de `app/transformers/` (clases `BaseTransformer` con 
 
 Dos guards en `config/auth.ts`; el **default es `api`** (access tokens opacos vía `DbAccessTokensProvider`), `web` (sesión) está configurado pero sin uso. En `start/kernel.ts` el `silent_auth_middleware` corre en todas las rutas; la protección real se aplica con `.use(middleware.auth())` sobre el grupo. `force_json_response_middleware` fuerza JSON en todo.
 
-Rutas actuales (`start/routes.ts`), todas bajo `/api/v1`:
+Las rutas están en `start/routes.ts` (o `node ace list:routes`), bajo `/api/v1`: `auth` es pública; `account` y `tasks` exigen sesión. Las rutas fijas (`tasks/trash`) van antes que `:id`. La documentación OpenAPI se sirve en `/api`, fuera de ese grupo.
 
-| Método | Ruta | Controlador | Auth |
-|---|---|---|---|
-| POST | `/api/v1/auth/signup` | `NewAccountController.store` | no |
-| POST | `/api/v1/auth/login` | `AccessTokensController.store` | no |
-| GET | `/api/v1/account/profile` | `ProfileController.show` | sí |
-| POST | `/api/v1/account/logout` | `AccessTokensController.destroy` | sí |
+### Reglas de dominio
+
+- `openspec/specs/` manda sobre el código (`docs/adr/0001-openspec-como-fuente-de-verdad.md`).
+- **Papelera:** `Task` esconde lo borrado con hooks de Lucid y `TrashedTask` ve solo lo borrado. Los `update`/`delete` masivos y el SQL a mano se saltan ese filtro.
+- **«Vencida»** solo se define en `Task.isOverdueOn(día)`. El día de referencia llega en la petición y el frontend nunca compara fechas. La fecha se lee por `dueDay`, no por `dueDate`.
+- Una regla que deba cumplirse en la misma transacción que escribe va en `app/services/` (ver `comment_service.ts`), no en el validador.
 
 ### Datos de desarrollo (factories y seeder)
 
@@ -168,7 +170,8 @@ La URL de la API sale de `VITE_API_URL` (ver `frontend/.env.example`); por defec
 - Cualquier tarea de backend se hace con la skill `backend-feature` (`.claude/skills/backend-feature/SKILL.md`), sin que nadie tenga que pedirlo: plan por capas y parada para aprobarlo, tests de contrato con el subagente `test-writer`, rojo, tests congelados por su `shasum`, implementación con el subagente `implementer` hasta el verde, y cierre con `dbhub`, `openapi:check` y Postman.
 - La rama es por unidad de trabajo, no por petición. Antes de tocar código, mira en qué rama estás: si ya es una rama de trabajo —cualquiera que no sea `main` ni una `sN/*`—, sigue en ella en vez de crear otra. Solo desde `main` o desde una `sN/*` se crea una nueva (`git checkout -b feat/<slug>`). Nunca commitear directo en `main` ni en una `sN/*`.
 - El commit sí es por petición: al cerrar cada una, usar la skill `/commit`.
-- Un cambio que toque rutas, controladores, validadores o transformers de una capability se cierra en el mismo commit con el documento OpenAPI y el README de esa capability al día. El documento se construye en cada petición y no hay fichero que generar, así que lo que se commitea es el diff regenerado de `.adonisjs/`; el README es `docs/capabilities/<nombre>/README.md`.
+- Un cambio que toque rutas, controladores, validadores o transformers de una capability se cierra en el mismo commit con el documento OpenAPI y el README de esa capability al día. Si cambia el contrato, se ejecuta `npm run openapi:generate` y se commitean `docs/api/openapi.json`, el diff regenerado de `.adonisjs/` y `docs/capabilities/<nombre>/README.md`. El CI ejecuta `openapi:check` en cada PR.
 - `gh pr create` (con una descripción completa de los cambios en el cuerpo del PR) y el pase del subagente `adversarial-reviewer` sobre ese PR van **una sola vez, al terminar la unidad de trabajo**, no al cerrar cada petición. El review adversarial es lo último, antes de dar la unidad por terminada.
 - Cuando abras el PR, no repitas ese resumen en el chat: la sesión se va a perder, el PR no. Responde solo con la URL del PR.
+- Órdenes que borran datos: las bloquea el hook `.claude/hooks/sin-borrar-datos.sh` (la lista está en su cabecera). Mira solo el texto de la orden, así que también salta al buscar o documentar esas palabras desde Bash; no se esquiva. No ve lo que hay dentro de un `make`: `make clean` borra el volumen de desarrollo.
 - Datos que no salen del proyecto: el hook `PreToolUse` `.claude/hooks/datos-que-no-salen.sh` revisa cada `git commit` (y lo que añade un `git add` en el mismo comando) y lo bloquea si entra alguna de estas tres cosas: (1) una clave o un token con forma reconocible (AWS, Anthropic, GitHub, Google, Slack, clave privada, `APP_KEY` con valor); (2) un correo cuyo dominio no sea `example.com`, `example.org`, `example.net` ni `github.com`; (3) un fichero `.env`. Cuando bloquea, **no se desactiva, no se salta y no se reescribe el comando para esquivarlo**: se sustituye el dato por uno inventado (correo en `example.com`, clave de mentira) o se saca el `.env` del índice, y se vuelve a intentar. Cada bloqueo añade una línea a `docs/seguridad/registro-de-bloqueos.md`, con la regla y el archivo pero nunca el valor. Ese registro se commitea con el resto del cambio: es la evidencia.
